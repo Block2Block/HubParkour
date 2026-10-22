@@ -50,6 +50,7 @@ public class HubParkourPlayer implements IHubParkourPlayer {
     private int prevHunger;
     private final ParkourRun parkourRun;
     private boolean touchedGround;
+    private boolean pendingCancel;
 
     @SuppressWarnings("unused")
     public HubParkourPlayer(Player p, Parkour parkour) {
@@ -258,6 +259,10 @@ public class HubParkourPlayer implements IHubParkourPlayer {
         if (cause != ParkourPlayerFailEvent.FailCause.NEW_PARKOUR) {
             setToPrevState();
         }
+        if (pendingCancel) {
+            pendingCancel = false;
+            cause = ParkourPlayerFailEvent.FailCause.CANCELLED;
+        }
         if (cause != null) {
             ParkourPlayerFailEvent failEvent = new ParkourPlayerFailEvent(this.parkour, this, cause);
             Bukkit.getPluginManager().callEvent(failEvent);
@@ -280,6 +285,9 @@ public class HubParkourPlayer implements IHubParkourPlayer {
                     break;
                 case NEW_PARKOUR:
                     ConfigUtil.sendMessage(player, "Messages.Parkour.End.Failed.Parkour-Change", "You have started another parkour, parkour failed!", true, Collections.emptyMap());
+                    break;
+                case CANCELLED:
+                    ConfigUtil.sendMessage(player, "Messages.Parkour.End.Failed.Cancelled", "Your parkour attempt has been cancelled.", true, Collections.emptyMap());
                     break;
             }
             HubParkourPlayer pl = this;
@@ -703,5 +711,12 @@ public class HubParkourPlayer implements IHubParkourPlayer {
         touchedGround = false;
     }
 
+    public void setPendingCancel(boolean pendingCancel) {
+        this.pendingCancel = pendingCancel;
+    }
+
+    public boolean isPendingCancel() {
+        return pendingCancel;
+    }
 
 }

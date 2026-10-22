@@ -107,6 +107,7 @@ Messages:
       - "&a/parkour cleartimes [parkour id or name]&r - Completely clear all times for a specific parkour."
       - "&a/parkour resettimes [player name]&r - Completely reset all times for a specific player."
       - "&a/parkour resetalltimes&r - Completely reset all times for all players."
+      - "&a/parkour forcecancel [player] [now|defer] [-s]&r - Cancel a player's parkour attempt without teleporting them, either now or when it ends. -s hides the not online and not in parkour messages."
       - "&a/parkour edit [parkour id or name]&r - Enables edit mode to modify information about a parkour."
       - "&a/parkour reload &r- Reload HubParkour's configuration."
       - "&a/parkour import &r- Import SQLite database configuration into MySQL. Only works if MySQL is empty and has no data."
@@ -191,6 +192,12 @@ Messages:
         Success: "Times for all parkours reset for player {player-name}!"
       ResetAllTimes:
         Success: "All player times for all parkours have been reset!"
+      ForceCancel:
+        Not-Enough-Arguments: "Invalid Arguments. Correct Arguments: &a/parkour forcecancel [player] [now|defer] [-s]"
+        Not-Online: "That player is not currently online."
+        Not-In-Parkour: "That player is not currently doing a parkour."
+        Success: "You have successfully cancelled {player-name}'s parkour attempt."
+        Success-Deferred: "{player-name}'s parkour attempt will be cancelled when it ends."
       Import:
         Must-Be-MySQL: "You must have MySQL database storage active in order to use the import command."
         Must-Be-Empty: "You must have no data in MySQL in order to use the import command."
@@ -392,6 +399,7 @@ Messages:
         Not-Enough-Checkpoints: "You did not reach enough checkpoints, parkour failed!"
         Too-Quick: "You completed the parkour too quickly, parkour failed!"
         Parkour-Change: "You have started another parkour, parkour failed!"
+        Cancelled: "Your parkour attempt has been cancelled."
 
     #Messages displayed when a user finishes the parkour. It tells them what position they are in the leaderboard for that parkour.
     Leaderboard:

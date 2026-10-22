@@ -2,6 +2,7 @@ package me.block2block.hubparkour.utils;
 
 import me.block2block.hubparkour.HubParkour;
 import me.clip.placeholderapi.PlaceholderAPI;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -69,26 +70,20 @@ public class ConfigUtil {
     }
 
     /**
-     * Sends a message to a player based on the given ID. If the message ID does not exist in the configuration
+     * Sends a message to a command sender based on the given ID. If the message ID does not exist in the configuration
      * or is blank, the specified defaultMessage will be used instead. The message can also include variable mappings
      * that dynamically replace placeholders, and optionally, a prefix can be applied to the message.
      *
-     * @param player the player to send the message to
+     * @param sender the command sender to send the message to
      * @param id the ID of the message in the configuration
      * @param defaultMessage the default message to send if the ID is missing or blank in the configuration
      * @param prefix whether to include a prefix in the message
      * @param variableMappings a map of placeholders and their corresponding replacement values for the message
      */
-    public static void sendMessageOrDefault(Player player, String id, String defaultMessage, boolean prefix, Map<String, String> variableMappings) {
+    public static void sendMessageOrDefault(CommandSender sender, String id, String defaultMessage, boolean prefix, Map<String, String> variableMappings) {
+        String message;
         if (config.contains(id) && !config.getString(id).isEmpty()) {
-            String message = config.getString(id);
-            for (Map.Entry<String, String> entry : variableMappings.entrySet()) {
-                message = message.replace("{" + entry.getKey() + "}", entry.getValue());
-            }
-            if (HubParkour.isPlaceholders()) {
-                message = PlaceholderAPI.setPlaceholders(player, message);
-            }
-            player.getPlayer().sendMessage(HubParkour.c(prefix, message));
+            message = config.getString(id);
         } else {
             config.set(id, defaultMessage);
             try {
@@ -96,8 +91,15 @@ public class ConfigUtil {
             } catch (IOException e) {
                 HubParkour.getInstance().getLogger().log(Level.WARNING, "An attempt was made to insert a missing config value but an error occurred during the attempt. Stack trace:", e);
             }
-            player.getPlayer().sendMessage(HubParkour.c(prefix, defaultMessage));
+            message = defaultMessage;
         }
+        for (Map.Entry<String, String> entry : variableMappings.entrySet()) {
+            message = message.replace("{" + entry.getKey() + "}", entry.getValue());
+        }
+        if (HubParkour.isPlaceholders() && sender instanceof Player) {
+            message = PlaceholderAPI.setPlaceholders((Player) sender, message);
+        }
+        sender.sendMessage(HubParkour.c(prefix, message));
     }
 
     public static boolean getBoolean(String id, boolean defaultValue) {

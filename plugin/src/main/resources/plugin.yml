@@ -82,6 +82,9 @@ permissions:
   hubparkour.admin.import:
     default: op
     description: Allows access to the /parkour import command.
+  hubparkour.admin.forcecancel:
+    default: op
+    description: Allows access to the /parkour forcecancel command.
   hubparkour.admin.*:
     default: op
     description: Allows access to all admin commands of HubParkour.
@@ -98,6 +101,7 @@ permissions:
       hubparkour.admin.resettimes: true
       hubparkour.admin.resetalltimes: true
       hubparkour.admin.import: true
+      hubparkour.admin.forcecancel: true
   hubparkour.*:
     default: op
     description: Allows access to all admin commands of HubParkour.

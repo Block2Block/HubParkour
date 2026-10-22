@@ -145,4 +145,16 @@ public interface IHubParkourPlayer {
      */
     public void leftGround();
 
+    /**
+     * Set whether the user's current attempt should be cancelled when it ends.
+     * @param pendingCancel whether the attempt should be cancelled when it ends.
+     */
+    public void setPendingCancel(boolean pendingCancel);
+
+    /**
+     * Whether the user's current attempt will be cancelled when it ends.
+     * @return whether the attempt is pending cancellation.
+     */
+    public boolean isPendingCancel();
+
 }

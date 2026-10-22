@@ -37,6 +37,41 @@ public class CommandParkour implements CommandExecutor {
     @SuppressWarnings("DuplicatedCode")
     @Override
     public boolean onCommand(CommandSender sender, Command command, String string, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("forcecancel")) {
+            //Can be run from console so anti-cheats can use it.
+            if (!sender.hasPermission("hubparkour.admin.forcecancel")) {
+                ConfigUtil.sendMessageOrDefault(sender, "Messages.Commands.Admin.No-Permission", "You do not have permission to perform this command.", true, Collections.emptyMap());
+                return true;
+            }
+            List<String> arguments = new ArrayList<>(Arrays.asList(args));
+            boolean silent = arguments.removeIf(argument -> argument.equalsIgnoreCase("-s"));
+            if (arguments.size() < 2 || arguments.size() > 3 || (arguments.size() == 3 && !arguments.get(2).equalsIgnoreCase("now") && !arguments.get(2).equalsIgnoreCase("defer"))) {
+                ConfigUtil.sendMessageOrDefault(sender, "Messages.Commands.Admin.ForceCancel.Not-Enough-Arguments", "Invalid Arguments. Correct Arguments: &a/parkour forcecancel [player] [now|defer] [-s]", true, Collections.emptyMap());
+                return true;
+            }
+            Player target = Bukkit.getPlayerExact(arguments.get(1));
+            if (target == null) {
+                if (!silent) {
+                    ConfigUtil.sendMessageOrDefault(sender, "Messages.Commands.Admin.ForceCancel.Not-Online", "That player is not currently online.", true, Collections.emptyMap());
+                }
+                return true;
+            }
+            HubParkourPlayer parkourPlayer = CacheManager.getPlayer(target);
+            if (parkourPlayer == null) {
+                if (!silent) {
+                    ConfigUtil.sendMessageOrDefault(sender, "Messages.Commands.Admin.ForceCancel.Not-In-Parkour", "That player is not currently doing a parkour.", true, Collections.emptyMap());
+                }
+                return true;
+            }
+            if (arguments.size() == 3 && arguments.get(2).equalsIgnoreCase("defer")) {
+                parkourPlayer.setPendingCancel(true);
+                ConfigUtil.sendMessageOrDefault(sender, "Messages.Commands.Admin.ForceCancel.Success-Deferred", "{player-name}'s parkour attempt will be cancelled when it ends.", true, Collections.singletonMap("player-name", target.getName()));
+            } else {
+                parkourPlayer.end(ParkourPlayerFailEvent.FailCause.CANCELLED);
+                ConfigUtil.sendMessageOrDefault(sender, "Messages.Commands.Admin.ForceCancel.Success", "You have successfully cancelled {player-name}'s parkour attempt.", true, Collections.singletonMap("player-name", target.getName()));
+            }
+            return true;
+        }
         if (sender instanceof Player) {
             Player p = (Player) sender;
             if (args.length > 0) {
@@ -900,6 +935,7 @@ public class CommandParkour implements CommandExecutor {
                             defaultList.add("&a/parkour cleartimes [parkour id or name]&r - Completely clear all times for a specific parkour.");
                             defaultList.add("&a/parkour resettimes [player name]&r - Completely reset all times for a specific player.");
                             defaultList.add("&a/parkour resetalltimes&r - Completely reset all times for all players.");
+                            defaultList.add("&a/parkour forcecancel [player] [now|defer] [-s]&r - Cancel a player's parkour attempt without teleporting them, either now or when it ends. -s hides the not online and not in parkour messages.");
                             defaultList.add("&a/parkour edit [parkour id or name]&r - Enables edit mode to modify information about a parkour.");
                             defaultList.add("&a/parkour reload &r- Reload HubParkour's configuration.");
                             defaultList.add("&a/parkour import &r- Import SQLite database configuration into MySQL. Only works if MySQL is empty and has no data.");
@@ -951,6 +987,7 @@ public class CommandParkour implements CommandExecutor {
                     defaultList.add("&a/parkour cleartimes [parkour id or name]&r - Completely clear all times for a specific parkour.");
                     defaultList.add("&a/parkour resettimes [player name]&r - Completely reset all times for a specific player.");
                     defaultList.add("&a/parkour resetalltimes&r - Completely reset all times for all players.");
+                    defaultList.add("&a/parkour forcecancel [player] [now|defer] [-s]&r - Cancel a player's parkour attempt without teleporting them, either now or when it ends. -s hides the not online and not in parkour messages.");
                     defaultList.add("&a/parkour edit [parkour id or name]&r - Enables edit mode to modify information about a parkour.");
                     defaultList.add("&a/parkour reload &r- Reload HubParkour's configuration.");
                     defaultList.add("&a/parkour import &r- Import SQLite database configuration into MySQL. Only works if MySQL is empty and has no data.");
@@ -969,7 +1006,7 @@ public class CommandParkour implements CommandExecutor {
                 p.sendMessage(HubParkour.c(true, s.trim()));
             }
         } else {
-            sender.sendMessage("You cannot execute HubParkour commands from console.");
+            sender.sendMessage("You can only execute /parkour forcecancel from console.");
         }
         return false;
     }
